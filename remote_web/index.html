@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart House Remote Control · C-TeCH</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131e33;
+      --panel-alt: #1a2842;
+      --border: #253657;
+      --text: #eef3ff;
+      --muted: #8ea2c8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.18);
+      --cyan: #38bdf8;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 14px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    h1 { font-size: 1.05rem; letter-spacing: 0.05em; }
+    .pill {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.4);
+    }
+    .pill.off { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; }
+    .card-head h2 { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    }
+    .metric .lbl { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 3px; }
+    .metric .val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.25rem; font-weight: 700; }
+    .metric .val small { font-size: 0.76rem; color: var(--muted); margin-left: 2px; }
+    .amber { color: var(--amber); }
+    .cyan { color: var(--cyan); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+      padding: 12px 14px; border-radius: 10px; border: 2px solid var(--border);
+      background: var(--panel-alt); color: var(--text); cursor: pointer; text-align: left;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.on { background: var(--green-bg); border-color: var(--green); }
+    .btn .t { font-size: 0.98rem; font-weight: 700; }
+    .btn .s { font-size: 0.72rem; color: var(--muted); }
+    .btn .st {
+      margin-top: 4px; font-size: 0.74rem; font-weight: 800; padding: 2px 8px;
+      border-radius: 5px; background: #0f172a; color: var(--muted);
+    }
+    .btn.on .st { background: var(--green); color: #052e16; }
+    .btn-mini {
+      background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .unlock {
+      width: 100%; padding: 14px; border-radius: 10px; border: 2px solid var(--amber);
+      background: var(--amber-bg); color: var(--amber); font-size: 0.98rem; font-weight: 800;
+      letter-spacing: 0.05em; cursor: pointer;
+    }
+    .unlock.active { background: var(--amber); color: #1c1917; }
+    footer { text-align: center; font-size: 0.76rem; color: var(--muted); padding: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>SMART HOUSE REMOTE · C-TeCH</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="./ctech/" style="background:#f26b1d;color:#140800;font-size:0.78rem;font-weight:800;padding:5px 11px;border-radius:7px;text-decoration:none;">FULL C-TeCH AGENT &#8599;</a>
+        <span id="status-pill" class="pill off">CONNECTING...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>AC Power (TAXNELE KWS-303L)</h2>
+          <span id="ts" style="font-size:0.75rem;color:var(--muted);">--</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="lbl">Voltage</span><span class="val"><span id="v">0.0</span><small>V</small></span></div>
+          <div class="metric"><span class="lbl">Current</span><span class="val"><span id="a">0.00</span><small>A</small></span></div>
+          <div class="metric"><span class="lbl">Power</span><span class="val amber"><span id="p">0.0</span><small>W</small></span></div>
+          <div class="metric"><span class="lbl">Energy</span><span class="val"><span id="e">0.000</span><small>kWh</small></span></div>
+          <div class="metric"><span class="lbl">Frequency</span><span class="val"><span id="f">0.0</span><small>Hz</small></span></div>
+          <div class="metric"><span class="lbl">Power Factor</span><span class="val"><span id="pf">0.00</span></span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Environment (ESP32)</h2>
+          <span id="ir" class="pill off" style="font-size:0.72rem;">IR: --</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="lbl">Temperature</span><span class="val cyan"><span id="tc">0.0</span><small>&deg;C</small></span></div>
+          <div class="metric"><span class="lbl">Humidity</span><span class="val"><span id="h">0.0</span><small>%</small></span></div>
+          <div class="metric"><span class="lbl">Light (LDR)</span><span class="val"><span id="l">0</span><small>%</small></span></div>
+        </div>
+        <button id="btn-d2" class="unlock" type="button">UNLOCK DOOR 2 (5s) · R9</button>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Remote Load Control (via Google Sheets · ~3s sync)</h2>
+        <button id="btn-all-off" class="btn-mini" type="button">ALL OFF</button>
+      </div>
+      <div class="controls">
+        <button class="btn" id="r-0" data-idx="0" type="button">
+          <span class="t">Downlight</span><span class="s">R1 · GPIO 18 · AC SSR CH1</span><span class="st">OFF</span>
+        </button>
+        <button class="btn" id="r-1" data-idx="1" type="button">
+          <span class="t">LED Long Lamp</span><span class="s">R2 · GPIO 19 · AC SSR CH2</span><span class="st">OFF</span>
+        </button>
+        <button class="btn" id="r-2" data-idx="2" type="button">
+          <span class="t">Electric Bulb</span><span class="s">R3 · GPIO 23 · AC SSR CH3</span><span class="st">OFF</span>
+        </button>
+        <button class="btn" id="r-5" data-idx="5" type="button">
+          <span class="t">12V DC Fan</span><span class="s">R6 · GPIO 25 · Mech Relay 1</span><span class="st">OFF</span>
+        </button>
+      </div>
+    </section>
+
+    <footer>Permanent Remote Web UI · Synced to Google Sheet 14Asu8ATYlKCRjamSXTdBgb9zHSaEWN8QvP_4707dLUA</footer>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwa-eE1te9-_Hh2PGNcLlbVp1xWYr1ANWaTL8yTN2ST05CGhzIDh0O1kSdZeWm0iBy1/exec";
+    const $ = (id) => document.getElementById(id);
+
+    // Mirrors Relay!A2:G11 rows locally so we can push D2:F11 cleanly
+    let relayRows = [
+      ["R1","Lampu 1","Lampu",0,"GPIO 18 · AC SSR CH1",""],
+      ["R2","Lampu 2","Lampu",0,"GPIO 19 · AC SSR CH2",""],
+      ["R3","Lampu 3","Lampu",0,"GPIO 23 · AC SSR CH3",""],
+      ["R4","Lampu 4","Lampu",0,"Spare",""],
+      ["R5","Lampu 5","Lampu",0,"Spare",""],
+      ["R6","Kipas 1","Kipas",0,"GPIO 25 · Mech Rly 1",""],
+      ["R7","Kipas 2","Kipas",0,"Spare",""],
+      ["R8","Kipas 3","Kipas",0,"Spare",""],
+      ["R9","Soket 1","Soket",0,"GPIO 14 · Mag Lock 2",""],
+      ["R10","Soket 2","Soket",0,"Spare",""]
+    ];
+    let lastWriteTs = 0;
+
+    function stamp() {
+      const d = new Date();
+      return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0") + " " +
+        String(d.getHours()).padStart(2, "0") + ":" +
+        String(d.getMinutes()).padStart(2, "0") + ":" +
+        String(d.getSeconds()).padStart(2, "0");
+    }
+
+    function renderRelays() {
+      [0, 1, 2, 5].forEach((idx) => {
+        const on = Number(relayRows[idx][3]) === 1;
+        const btn = $("r-" + idx);
+        btn.classList.toggle("on", on);
+        btn.querySelector(".st").textContent = on ? "ON" : "OFF";
+      });
+    }
+
+    async function gsGet(range) {
+      const res = await fetch(`${APPS_SCRIPT_URL}?range=${encodeURIComponent(range)}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "GET failed");
+      return data.values || [];
+    }
+
+    async function gsPost(payload) {
+      // text/plain avoids CORS preflight on Google Apps Script while still sending valid JSON
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "POST failed");
+      return data;
+    }
+
+    async function pushRelays() {
+      lastWriteTs = Date.now();
+      const values = relayRows.map((r) => [Number(r[3]) ? 1 : 0, r[4] || "", r[5] || ""]);
+      await gsPost({ action: "relays", values });
+    }
+
+    async function poll() {
+      try {
+        const [liveRows, remoteRelays] = await Promise.all([
+          gsGet("Live!A2:K2"),
+          gsGet("Relay!A2:G11")
+        ]);
+        const pill = $("status-pill");
+        pill.textContent = "LIVE · SYNCED";
+        pill.className = "pill";
+
+        if (liveRows && liveRows[0]) {
+          const r = liveRows[0];
+          $("ts").textContent = String(r[0] || "--").replace("T", " ").slice(0, 19);
+          $("v").textContent = Number(r[1] || 0).toFixed(1);
+          $("a").textContent = Number(r[2] || 0).toFixed(2);
+          $("p").textContent = Number(r[3] || 0).toFixed(1);
+          $("e").textContent = Number(r[4] || 0).toFixed(3);
+          $("f").textContent = Number(r[5] || 0).toFixed(1);
+          $("pf").textContent = Number(r[6] || 0).toFixed(2);
+          $("tc").textContent = Number(r[7] || 0).toFixed(1);
+          $("h").textContent = Number(r[8] || 0).toFixed(0);
+          $("l").textContent = Number(r[9] || 0).toFixed(0);
+          const irOn = Number(r[10]) === 1;
+          $("ir").textContent = irOn ? "IR: DETECTED" : "IR: CLEAR";
+          $("ir").className = irOn ? "pill" : "pill off";
+        }
+
+        if (Date.now() - lastWriteTs > 4500 && remoteRelays.length >= 10) {
+          for (let i = 0; i < 10; i++) {
+            relayRows[i][3] = Number(remoteRelays[i][3]) === 1 ? 1 : 0;
+            relayRows[i][4] = remoteRelays[i][4] || relayRows[i][4];
+            relayRows[i][5] = remoteRelays[i][5] || relayRows[i][5];
+          }
+          renderRelays();
+        }
+      } catch (err) {
+        const pill = $("status-pill");
+        pill.textContent = "OFFLINE";
+        pill.className = "pill off";
+      }
+    }
+
+    [0, 1, 2, 5].forEach((idx) => {
+      $("r-" + idx).addEventListener("click", async () => {
+        relayRows[idx][3] = Number(relayRows[idx][3]) === 1 ? 0 : 1;
+        relayRows[idx][5] = stamp();
+        renderRelays();
+        try { await pushRelays(); } catch (_e) {}
+      });
+    });
+
+    $("btn-all-off").addEventListener("click", async () => {
+      [0, 1, 2, 5].forEach((idx) => {
+        relayRows[idx][3] = 0;
+        relayRows[idx][5] = stamp();
+      });
+      renderRelays();
+      try { await pushRelays(); } catch (_e) {}
+    });
+
+    $("btn-d2").addEventListener("click", async () => {
+      const btn = $("btn-d2");
+      relayRows[8][3] = 1;
+      relayRows[8][5] = stamp();
+      btn.classList.add("active");
+      btn.textContent = "UNLOCKING DOOR 2 (5s)...";
+      try { await pushRelays(); } catch (_e) {}
+      setTimeout(() => {
+        relayRows[8][3] = 0;
+        btn.classList.remove("active");
+        btn.textContent = "UNLOCK DOOR 2 (5s) · R9";
+      }, 6000);
+    });
+
+    renderRelays();
+    poll();
+    setInterval(poll, 3500);
+  </script>
+</body>
+</html>
