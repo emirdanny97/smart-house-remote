@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Smart House HMI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="hmi-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>SMART HOUSE HMI</h1>
+        {% if demo %}<span class="pill pill-demo">DEMO MODE</span>{% endif %}
+      </div>
+      <div class="status-group">
+        <span id="pill-esp" class="pill pill-off">ESP32: --</span>
+        <span id="pill-ac" class="pill pill-off">KWS-303L: --</span>
+        <span id="pill-sheets" class="pill pill-local">SHEETS: LOCAL</span>
+        <span id="clock" class="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- AC POWER (TAXNELE KWS-303L) -->
+      <section class="card">
+        <div class="card-head">
+          <h2>AC Mains Power (KWS-303L)</h2>
+          <span id="ac-relay" class="tag tag-off">RELAY --</span>
+        </div>
+        <div class="metrics-grid metrics-3">
+          <div class="metric">
+            <span class="label">Voltage</span>
+            <span class="value"><span id="ac-v">0.0</span><small>V</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Current</span>
+            <span class="value"><span id="ac-a">0.00</span><small>A</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Power</span>
+            <span class="value accent-amber"><span id="ac-w">0.0</span><small>W</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Energy</span>
+            <span class="value"><span id="ac-kwh">0.000</span><small>kWh</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Frequency</span>
+            <span class="value"><span id="ac-hz">0.0</span><small>Hz</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Power Factor</span>
+            <span class="value"><span id="ac-pf">0.00</span></span>
+          </div>
+        </div>
+        <div id="ac-err" class="err-bar hidden"></div>
+      </section>
+
+      <!-- DC BUS & ENVIRONMENT (ESP32) -->
+      <section class="card">
+        <div class="card-head">
+          <h2>12V DC Bus &amp; Environment</h2>
+          <span id="ir-tag" class="tag tag-off">IR: CLEAR</span>
+        </div>
+        <div class="metrics-grid metrics-3">
+          <div class="metric">
+            <span class="label">12V Bus</span>
+            <span class="value accent-cyan"><span id="dc-v">0.00</span><small>V</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">DC Current</span>
+            <span class="value"><span id="dc-a">0.00</span><small>A</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">DC Power</span>
+            <span class="value"><span id="dc-w">0.0</span><small>W</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Temperature</span>
+            <span class="value"><span id="env-temp">0.0</span><small>&deg;C</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Humidity</span>
+            <span class="value"><span id="env-hum">0.0</span><small>%</small></span>
+          </div>
+          <div class="metric">
+            <span class="label">Light (LDR)</span>
+            <span class="value"><span id="env-ldr">0</span></span>
+          </div>
+        </div>
+        <div id="esp-err" class="err-bar hidden"></div>
+      </section>
+
+      <!-- LIGHTING & FAN CONTROLS -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Lighting &amp; Fan Control</h2>
+          <button id="btn-all-off" class="btn-mini" type="button">ALL OFF</button>
+        </div>
+        <div class="controls-grid">
+          <button id="ctrl-downlight" class="ctrl-btn" data-key="downlight" type="button">
+            <span class="ctrl-title">Downlight</span>
+            <span class="ctrl-sub">AC SSR CH1</span>
+            <span class="ctrl-state">OFF</span>
+          </button>
+          <button id="ctrl-lamp" class="ctrl-btn" data-key="lamp" type="button">
+            <span class="ctrl-title">LED Long Lamp</span>
+            <span class="ctrl-sub">AC SSR CH2</span>
+            <span class="ctrl-state">OFF</span>
+          </button>
+          <button id="ctrl-bulb" class="ctrl-btn" data-key="bulb" type="button">
+            <span class="ctrl-title">Electric Bulb</span>
+            <span class="ctrl-sub">AC SSR CH3</span>
+            <span class="ctrl-state">OFF</span>
+          </button>
+          <button id="ctrl-fan" class="ctrl-btn" data-key="fan" type="button">
+            <span class="ctrl-title">12V DC Fan</span>
+            <span class="ctrl-sub">Mech Relay 1</span>
+            <span class="ctrl-state">OFF</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ACCESS CONTROL (DOOR 1 & DOOR 2) -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Access Control</h2>
+          <span class="tag tag-neutral">FAIL-SAFE MAG LOCKS</span>
+        </div>
+        <div class="doors-grid">
+          <div class="door-box">
+            <div class="door-info">
+              <span class="door-name">Door 1 &middot; S1000F</span>
+              <span class="door-sub">Face / RFID / Exit Btn 1</span>
+            </div>
+            <span id="door1-badge" class="door-badge locked">LOCKED</span>
+          </div>
+
+          <div class="door-box">
+            <div class="door-info">
+              <span class="door-name">Door 2 &middot; Mag Lock 2</span>
+              <span class="door-sub">Mech Relay 2 (NC) &middot; 5s</span>
+            </div>
+            <span id="door2-badge" class="door-badge locked">LOCKED</span>
+          </div>
+
+          <button id="btn-unlock-d2" class="unlock-btn" type="button">
+            UNLOCK DOOR 2 (5s)
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

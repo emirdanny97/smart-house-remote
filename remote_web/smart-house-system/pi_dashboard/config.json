@@ -1,0 +1,41 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5000
+  },
+  "esp32": {
+    "port": "/dev/ttyAMA0",
+    "baudrate": 115200,
+    "timeout": 1.0,
+    "stale_after_sec": 5.0
+  },
+  "kws303l": {
+    "port": "/dev/ttyUSB0",
+    "baudrate": 9600,
+    "parity": "N",
+    "stopbits": 1,
+    "slave_id": 1,
+    "poll_interval_sec": 2.0,
+    "timeout": 0.6,
+    "stale_after_sec": 8.0,
+    "registers": {
+      "voltage":      { "addr": 14, "words": 1, "scale": 100.0 },
+      "current":      { "addr": 18, "words": 1, "scale": 1000.0 },
+      "power":        { "addr": 26, "words": 1, "scale": 1.0 },
+      "power_factor": { "addr": 48, "words": 1, "scale": 1000.0 },
+      "frequency":    { "addr": 51, "words": 1, "scale": 100.0 },
+      "energy_kwh":   { "addr": 55, "words": 1, "scale": 1000.0 },
+      "temperature":  { "addr": 60, "words": 1, "scale": 1.0 },
+      "relay_state":  { "addr": 63, "words": 1, "scale": 1.0 }
+    }
+  },
+  "google_sheets": {
+    "enabled": true,
+    "spreadsheet_id": "14Asu8ATYlKCRjamSXTdBgb9zHSaEWN8QvP_4707dLUA",
+    "apps_script_url": "https://script.google.com/macros/s/AKfycbwa-eE1te9-_Hh2PGNcLlbVp1xWYr1ANWaTL8yTN2ST05CGhzIDh0O1kSdZeWm0iBy1/exec",
+    "credentials_file": "service_account.json",
+    "live_push_interval_sec": 5.0,
+    "trend_push_interval_sec": 60.0,
+    "relay_poll_interval_sec": 3.0
+  }
+}
