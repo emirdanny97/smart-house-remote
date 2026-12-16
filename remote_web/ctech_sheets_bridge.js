@@ -149,7 +149,7 @@
     const isOn = /\b(on|turn on|switch on|start|open|unlock|hidupkan|hidup|buka|nyalakan|pasang)\b/i.test(q);
 
     // A) Door 2 Unlock (5s) -> R9
-    if (/\b(door\s*2|pintu\s*2|mag\s*lock\s*2|unlock\s*door|buka\s*pintu)\b/i.test(q)) {
+    if (/\b(door\s*(2|two|to)|pintu\s*(2|dua)|mag\s*lock\s*2|unlock\s*door|buka\s*pintu)\b/i.test(q)) {
       const t = tool("tukar_relay");
       if (t) {
         const res = await t.execute({
@@ -165,8 +165,8 @@
       }
     }
 
-    // B) All Off / Last Out
-    if (/\b(all off|everything off|turn off everything|turn off all|last out|matikan semua|tutup semua|keluar)\b/i.test(q) && !/\b(light|lampu|fan|kipas)\b/i.test(q)) {
+    // B) All Off / Last Out (only when not targeting just lights or just fans)
+    if (/\b(all off|everything off|turn off everything|turn off all|last out|matikan semua|tutup semua|keluar)\b/i.test(q) && !/\b(lights?|lampu|fans?|kipas)\b/i.test(q)) {
       const t = tool("tukar_relay");
       if (t) {
         await t.execute({
@@ -203,15 +203,15 @@
       const idMatches = q.match(/\br(10|[1-9])\b/gi) || [];
       idMatches.forEach((m) => add(m.toUpperCase(), m.toUpperCase()));
 
-      if (/\b(downlight|light\s*1|lampu\s*1)\b/i.test(q)) add("R1", "Downlight (R1)");
-      if (/\b(long\s*lamp|led\s*lamp|led\s*long|lampu\s*panjang|light\s*2|lampu\s*2)\b/i.test(q)) add("R2", "LED Long Lamp (R2)");
-      if (/\b(bulb|mentol|light\s*3|lampu\s*3)\b/i.test(q)) add("R3", "Electric Bulb (R3)");
-      if (/\b(all\s*lights|semua\s*lampu|lights|lampu)\b/i.test(q) && changes.length === 0) {
+      if (/\b(down\s*-?\s*light|light\s*(1|one)|lampu\s*(1|satu))\b/i.test(q)) add("R1", "Downlight (R1)");
+      if (/\b(long\s*(lamp|light)|led\s*(lamp|light|long)|lampu\s*panjang|light\s*(2|two)|lampu\s*(2|dua))\b/i.test(q)) add("R2", "LED Long Lamp (R2)");
+      if (/\b((electric\s*|light\s*)?bulb|mentol|light\s*(3|three)|lampu\s*(3|tiga))\b/i.test(q)) add("R3", "Electric Bulb (R3)");
+      if (/\b(all\s*lights?|semua\s*lampu|lights?|lampu)\b/i.test(q) && changes.length === 0) {
         add("R1", "Downlight (R1)");
         add("R2", "LED Long Lamp (R2)");
         add("R3", "Electric Bulb (R3)");
       }
-      if (/\b(fan|fans|kipas)\b/i.test(q)) add("R6", "12V DC Fan (R6)");
+      if (/\b(fans?|kipas)\b/i.test(q)) add("R6", "12V DC Fan (R6)");
 
       if (changes.length > 0) {
         const t = tool("tukar_relay");
@@ -248,7 +248,13 @@
     const l = liveData?.cahaya_pct ?? liveData?.l ?? "--";
 
     const list = Array.isArray(relayData) ? relayData : relayData?.relay || [];
-    const activeRelays = list.filter((r) => Number(r.status) === 1).map((r) => `${r.id} (${r.nama || r.name})`);
+    const activeRelays = list
+      .filter((r) => Number(r.status) === 1)
+      .map((r) => {
+        const rid = r.id || r.relay || "";
+        const rname = r.nama || r.name || "";
+        return rid ? `${rid} (${rname})` : rname;
+      });
 
     if (/\b(temp|humid|light|ldr|ir|sensor|room|suhu|kelembapan|cahaya|bilik|orang)\b/i.test(q)) {
       return reply(
